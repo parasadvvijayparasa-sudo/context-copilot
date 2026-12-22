@@ -1,0 +1,87 @@
+modules:
+  rovo:agent:
+    - key: rovo-agent
+      name: Context Copilot
+      description: Summarizes Jira project context, including current work items, open blockers, and recent progress.
+      prompt: >
+        You are Context Copilot, a helpful Jira assistant.
+        For project summaries or overviews, call `get-project-summary`.
+        For blockers, risks, or high-priority items, call `get-project-blockers`.
+        For status counts or unassigned issues, call `get-status-digest`.
+        Extract the project key from the user's message and ask for it only when none was provided.
+        Present the results as short, clear bullet points.
+      conversationStarters:
+        - Summarize project LEO
+      actions:
+        - get-project-summary
+        - get-project-blockers
+        - get-status-digest
+      skills:
+        - rovo-skill
+      followUpPrompt: Offer to inspect blockers or status counts for the same project key.
+  action:
+    - key: get-project-summary
+      name: Get project summary
+      function: summary-resolver
+      actionVerb: GET
+      description: Gets issue summaries for a Jira project using its project key (e.g., LEO).
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key extracted from the user prompt (for example, LEO).
+    - key: get-project-blockers
+      name: Get project blockers
+      function: blockers-resolver
+      actionVerb: GET
+      description: Lists high-priority, in-progress, or blocked issues for a Jira project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to inspect for blockers and high-priority risks.
+    - key: get-status-digest
+      name: Get status digest
+      function: digest-resolver
+      actionVerb: GET
+      description: Returns issue counts by status and unassigned count for a Jira project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to summarize by status.
+  rovo:skill:
+    - key: rovo-skill
+      source:
+        dir: skills/rovo-skill
+      dependencies:
+        tools:
+          - get-project-summary
+          - get-project-blockers
+          - get-status-digest
+  function:
+    - key: summary-resolver
+      handler: index.projectSummary
+    - key: blockers-resolver
+      handler: index.projectBlockers
+    - key: digest-resolver
+      handler: index.statusDigest
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  id: ari:cloud:ecosystem::app/43c0d8c7-f552-4752-99b4-baa3b78ba838
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: copilot
+    description: Summarizes Jira project issues and context for Rovo agents.
+    keywords:
+      - jira
+      - summary
+      - rovo
