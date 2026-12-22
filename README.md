@@ -64,5 +64,5 @@ forge deploy -e production
 
 ## Links
 
-- **Devpost Installation Link:** [Paste link here]
+- **Devpost Installation Link:** https://developer.atlassian.com/console/install/43c0d8c7-f552-4752-99b4-baa3b78ba838?product=jira
 - **YouTube Demo Video Link:** [Paste link here]
